@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>100 Peregrinos Dijeron</title>
+<meta name="claude:search" content="Juego navideño de preguntas para dos equipos, estilo concurso de encuestas familiares. Los equipos adivinan las respuestas más populares, juntan tres tachas, roban puntos y juegan una ronda final con reloj. Tiene piñata, papel picado, sonidos y un editor para poner preguntas propias.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chango&family=Asap:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:light;--agua:#00838c;--agua2:#006a73;--rosa:#e3127e;--vino:#40082a;--vino2:#5e1240;--sol:#ffd22e;--crema:#fff6e4;--rojo:#cf1f2e;--azul:#2344bd;--ink:#2b0a1e}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:var(--agua);color:var(--crema);font:500 17px/1.45 Asap,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.num{font-family:Chango,Asap,sans-serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+button,input,select,textarea{font:inherit}
+button{min-height:46px;padding:9px 18px;border:0;border-radius:10px;background:var(--crema);color:var(--ink);font-weight:700;cursor:pointer}
+button:active{transform:translateY(2px)}button:disabled{opacity:.45;cursor:default}
+.go{background:var(--sol);box-shadow:0 4px 0 #b98a00}.soft{background:var(--agua2);color:var(--crema)}
+input,select,textarea{min-height:46px;width:100%;padding:9px 12px;border:0;border-radius:10px;background:var(--crema);color:var(--ink)}
+label{display:block;font-weight:700}
+:focus-visible{outline:3px solid var(--sol);outline-offset:3px}
+.w{max-width:1120px;margin:auto;padding:0 16px 32px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#picado{display:block;width:100%;height:74px}
+#inicio{display:grid;gap:12px 48px;align-items:center}
+#inicio h1{font-size:clamp(38px,7.2vw,64px)}
+#inicio form{display:grid;gap:14px;margin-top:20px}
+#pinata{width:100%;max-height:44vh;overflow:visible}
+#pinata g.swing{transform-origin:200px 0;animation:sw 4.5s ease-in-out infinite alternate}
+@keyframes sw{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(min-width:820px){#inicio{grid-template-columns:1fr 1fr;min-height:calc(100vh - 110px)}#pinata{max-height:78vh;order:2}}
+</style>
+<svg id="picado" aria-hidden="true"></svg>
+<main class="w">
+<section id="inicio">
+  <svg id="pinata" viewBox="0 0 400 400" role="img" aria-label="Piñata de siete picos"></svg>
+  <div>
+    <h1>100 Peregrinos Dijeron</h1>
+    <p>Dos equipos, una encuesta y tres tachas. Adivinen lo que más contestó la gente.</p>
+    <form id="fIni">
+      <div class="two">
+        <label>Equipo rojo<input id="n0" maxlength="18" value="Los Ponches" autocomplete="off"></label>
+        <label>Equipo azul<input id="n1" maxlength="18" value="Las Piñatas" autocomplete="off"></label>
+      </div>
+      <label>¿Cuántas rondas?<select id="nr"><option value="3">3, rapidito</option><option value="5" selected>5, normal</option><option value="8">8, toda la noche</option></select></label>
+      <button class="go" type="submit">Empezar la posada</button>
+      <div class="row"><button type="button" class="soft" id="bSeguir" hidden>Seguir la partida guardada</button><button type="button" class="soft" id="bReglas">Cómo se juega</button><button type="button" class="soft" id="bEdit">Poner mis preguntas</button><button type="button" class="soft" id="bCel" hidden>Conectar celulares</button></div>
+    </form>
+    <p style="font-size:14px">Los puntos de la encuesta son inventados, para jugar.</p>
+  </div>
+</section>
+
+<style>
+#marca{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:stretch}
+.eq{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:10px 8px;color:#fff;min-height:92px;border-radius:12px;border:4px solid transparent}
+.eq .num{font-size:clamp(28px,6vw,46px)}
+.eq span:first-child{overflow-wrap:anywhere;line-height:1.15}
+#e0{background:var(--rojo)}#e1{background:var(--azul)}
+.eq.on{border-color:var(--sol)}.eq:disabled{opacity:1}
+.eq.llama{animation:ll .7s infinite alternate}@keyframes ll{to{border-color:var(--sol)}}
+#banco{background:var(--vino);border-radius:12px;padding:8px 14px;text-align:center;display:flex;flex-direction:column;justify-content:center}
+#banco .num{font-size:clamp(30px,7vw,54px);color:var(--sol)}
+#preg{font-size:clamp(22px,3.7vw,36px);text-align:center;margin:18px auto 14px;max-width:24em}
+#tablero{background:var(--vino);padding:16px;border-radius:18px;border:7px dotted var(--sol);outline:7px solid var(--rosa);margin:7px;display:grid;gap:9px}
+.s{display:grid;grid-template-columns:1fr 62px;min-height:54px;padding:0;border-radius:8px;background:var(--rosa);color:#fff;text-align:left;width:100%;overflow:hidden;align-items:center}
+.s:disabled{opacity:1}.s .t{padding:6px 14px;line-height:1.15}.s .p{display:none}
+.s:not(.ab) .t{grid-column:1/-1;text-align:center;font-family:Chango,sans-serif;font-weight:400;font-size:22px}
+.s.ver:not(.ab) .t{font:700 17px Asap,sans-serif}
+.s.ab{background:var(--crema);color:var(--ink);animation:ab .45s}.s.ab .t{font-weight:800;font-size:19px}
+.s.ab .p{display:grid;place-items:center;align-self:stretch;background:var(--sol);font:400 22px Chango,sans-serif}
+@keyframes ab{from{transform:rotateX(90deg)}}
+#av{text-align:center;font-weight:700;font-size:19px;margin:16px 0 10px;min-height:1.45em}
+#tachas{display:flex;justify-content:center;gap:8px;height:44px}#tachas svg{width:44px;height:44px}#tachas svg.no{opacity:.22}
+#fRes{display:grid;grid-template-columns:1fr auto;gap:10px;max-width:640px;margin:12px auto}
+#fin .row,#acc{justify-content:center;margin-top:12px}
+@media(min-width:760px){#tablero{grid-template-columns:1fr 1fr;grid-auto-flow:column}}
+</style>
+<section id="juego" hidden>
+  <div id="marca">
+    <button class="eq" id="e0"><span></span><b class="num"></b></button>
+    <div id="banco"><span id="ron"></span><b class="num" id="bk"></b></div>
+    <button class="eq" id="e1"><span></span><b class="num"></b></button>
+  </div>
+  <h2 id="preg"></h2>
+  <div id="tablero"></div>
+  <p id="av" role="status" aria-live="polite"></p>
+  <div id="tachas" aria-hidden="true"></div>
+  <form id="fRes"><input id="res" aria-label="Respuesta del equipo" placeholder="Escribe lo que dijeron" autocomplete="off"><button class="go">Va</button></form>
+  <div class="row" id="acc">
+    <button class="go" id="bSig" hidden></button>
+    <button id="bX">Tacha</button><button id="bUndo">Deshacer</button><button id="bCond" aria-pressed="false">Modo conductor</button><button id="bSon">Sonido: sí</button><button id="bSalir">Salir</button>
+  </div>
+</section>
+
+<style>
+#final{text-align:center}#final h2{font-size:clamp(28px,5vw,46px);margin:10px 0}
+#reloj{font-size:76px;color:var(--sol)}
+#fF{display:grid;grid-template-columns:1fr auto auto;gap:10px;max-width:640px;margin:16px auto}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 0;border-bottom:2px solid var(--agua2);text-align:left}
+.fr>b{grid-column:1/-1}.fr span{display:flex;justify-content:space-between;gap:8px;background:var(--crema);color:var(--ink);padding:8px 12px;border-radius:8px;overflow-wrap:anywhere}
+#final .row{justify-content:center;margin-top:18px}
+</style>
+<section id="final" hidden></section>
+
+<style>
+#ctl{max-width:560px;margin:auto}#ctl h2{font-size:24px;margin:12px 0}
+#ctl .lst{display:grid;gap:8px}#ctl .lst button{display:flex;justify-content:space-between;text-align:left}
+#ctl .lst .ya{background:var(--agua2);color:var(--crema)}
+#ctl .big{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+#bz{display:grid;place-items:center;min-height:75vh;text-align:center}
+#bz button{width:min(78vw,380px);aspect-ratio:1;border-radius:50%;color:#fff;font:400 34px Chango,sans-serif;border:10px solid var(--sol);touch-action:manipulation}
+</style>
+<section id="ctl" hidden></section>
+<section id="bz" hidden></section>
+</main>
+
+<style>
+dialog{width:min(640px,calc(100vw - 24px));max-height:88vh;overflow:auto;border:0;border-radius:16px;background:var(--vino);color:var(--crema);padding:22px}
+dialog::backdrop{background:#2b0a1ecc}dialog h2{font-size:26px;margin-bottom:10px}dialog li{margin:6px 0}
+#txt{height:40vh;border-radius:8px}
+#qrs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}#qrs .q{background:#fff;padding:10px;border-radius:8px;width:fit-content}#qrs a{color:var(--sol);overflow-wrap:anywhere;font-size:14px}
+#flash{position:fixed;inset:0;display:none;place-items:center;pointer-events:none;z-index:9;background:#40082a99}
+#flash.on{display:grid}#flash svg{width:min(26vw,190px);animation:pum .3s}#flash div{display:flex;gap:14px}
+@keyframes pum{from{transform:scale(2.2);opacity:0}}
+.dul{position:fixed;top:-30px;width:14px;height:20px;z-index:8;pointer-events:none;animation:cae 3s linear forwards}
+@keyframes cae{to{transform:translateY(110vh) rotate(900deg)}}
+</style>
+<dialog id="dReg"><h2>Cómo se juega</h2><ol>
+<li><b>Duelo:</b> pasa uno de cada equipo. El primero que toque su color contesta. Si falla, le toca al otro.</li>
+<li><b>Tablero:</b> el equipo que atina se queda jugando. Escriban cada respuesta; si está, se abre sola.</li>
+<li><b>Tachas:</b> a la tercera, el otro equipo tiene un solo intento para robarse los puntos.</li>
+<li><b>Premios:</b> la penúltima ronda vale doble y la última triple.</li>
+<li><b>Final:</b> dos personas del equipo ganador, cinco preguntas con reloj. La meta es 200 puntos.</li></ol>
+<p>En computadora, la tecla A es del rojo y la L del azul. Si alguien hace de conductor, el <b>Modo conductor</b> le enseña las respuestas y las abre con un toque.</p><button data-c>Ya entendí</button></dialog>
+<dialog id="dEd"><h2>Mis preguntas</h2><p>Primero la pregunta y abajo cada respuesta con sus puntos. Deja un renglón vacío entre preguntas. Con | agregas otras formas de decirla.</p>
+<textarea id="txt" aria-label="Mis preguntas"></textarea><p id="edM" role="status"></p>
+<div class="row"><button class="go" id="edOk">Guardar</button><button id="edRs">Volver a las originales</button><button data-c>Cerrar</button></div></dialog>
+<dialog id="dCel"><h2>Conectar celulares</h2><p>Deja esta pantalla abierta y escanea cada código con un celular distinto.</p><div id="qrs"></div><p id="celM" role="status"></p><button data-c>Listo</button></dialog>
+<dialog id="dSal"><h2>¿Salir de la partida?</h2><p>Queda guardada en este aparato para seguirla después.</p><div class="row"><button class="go" id="siSal">Salir</button><button data-c>Seguir jugando</button></div></dialog>
+<div id="flash" aria-hidden="true"><div></div></div>
+
+<script>
+// ===== PREGUNTAS: "Respuesta|otra forma|otra forma = puntos" =====
+const ORIG=`Nombra algo que no puede faltar en la cena de Nochebuena
+Pavo|guajolote = 29
+Romeritos|mole = 19
+Bacalao|pescado = 17
+Ponche = 13
+Tamales = 9
+Ensalada de manzana|ensalada|manzana = 8
+
+¿Qué hace tu tío en la cena de Navidad?
+Tomar de más|emborracharse|borracho|tomar|chupar|beber = 32
+Contar chistes|chistes|bromas = 21
+Dormirse|roncar|dormir|jetearse = 16
+Bailar|baile = 12
+Pelear por política|política|pelear|discutir = 10
+Llegar tarde|tarde = 6
+
+Algo que encuentras dentro de una piñata
+Dulces|caramelos|paletas = 34
+Cacahuates|cacahuate|maní = 22
+Mandarinas|mandarina|naranja = 17
+Caña|cañas = 11
+Tejocotes|tejocote = 8
+Confeti|papelitos = 5
+
+Un regalo que nadie quiere recibir
+Calcetines|calceta = 31
+Ropa interior|calzones|chones|boxers|trusa = 20
+Taza|tazas = 16
+Suéter feo|suéter|sueter = 13
+Calendario|agenda = 10
+Portarretratos|marco = 5
+
+Pretexto para no dar el regalo del intercambio
+Se me olvidó|olvidé|olvidar|olvido = 33
+No me ha llegado|no llegó|paquetería|envío|llega = 25
+No tengo dinero|dinero|lana|quincena|aguinaldo = 18
+Lo dejé en la casa|casa = 12
+No supe qué comprarte|no supe|no sabía = 7
+
+Algo que lleva el ponche navideño
+Tejocote|tejocotes = 30
+Caña|cañas = 20
+Canela = 16
+Guayaba = 14
+Piquete|ron|tequila|alcohol|brandy = 11
+Ciruela pasa|ciruela = 5
+
+Figura del nacimiento que siempre se pierde
+Niño Dios|niño|Jesús|bebé = 28
+Un Rey Mago|reyes magos|rey|melchor|gaspar|baltasar = 23
+Borreguito|borrego|oveja = 19
+Pastor|pastorcito = 12
+Burro|burrito|mula = 10
+Ángel|angelito = 6
+
+¿Qué haces con el recalentado?
+Tortas|torta = 35
+Desayunarlo|desayuno|desayunar = 22
+Llevarlo a casa en táper|táper|tupper|itacate|llevar = 17
+Tacos|taco = 13
+Regalarlo|regalar|repartir|compartir = 8
+
+Algo que se rompe o se descompone en Navidad
+Esferas|esfera = 33
+Series de luces|luces|foquitos|series|serie = 27
+La piñata|piñata = 14
+Juguetes nuevos|juguete = 12
+La dieta|dieta = 9
+
+¿Qué le pides a los Reyes o a Santa ya de adulto?
+Dinero|lana|feria = 30
+Salud = 24
+Trabajo|chamba|empleo = 15
+Amor|novio|novia|pareja = 13
+Un coche|carro|coche|auto = 9
+Vacaciones|viaje|descanso = 7
+
+Lo primero que haces el 25 de diciembre
+Comer recalentado|recalentado|comer|desayunar = 34
+Dormir más|dormir|seguir dormido = 23
+Abrir regalos|regalos = 19
+Curar la cruda|cruda|chilaquiles|birria = 13
+Limpiar la casa|limpiar|recoger|lavar trastes = 8
+
+Algo que dice la tía en la cena
+¿Y el novio?|novio|novia|para cuándo|boda|casas = 36
+Ya estás más gordito|gordo|gorda|gordito|engordaste|flaco = 23
+¡Cómo has crecido!|creciste|crecido|grande = 17
+Come más|sírvete más|sírvete|come = 12
+¿Y los hijos?|hijos|bebé = 8`;
+const FINAL=`Un color muy navideño
+Rojo = 44
+Verde = 33
+Dorado|oro = 12
+Blanco = 8
+
+Algo que cuelga del árbol
+Esferas|esfera = 46
+Luces|foquitos|series = 24
+Estrella = 12
+Moños|moño|listones = 9
+Dulces|bastones|bastón = 6
+
+Una bebida para el frío
+Ponche = 41
+Chocolate = 27
+Café = 17
+Atole|champurrado = 11
+
+Alguien que siempre llega tarde a la cena
+Tío|tía = 38
+Primo|prima = 25
+Hermano|hermana = 16
+Cuñado|cuñada = 12
+Compadre|amigo = 5
+
+Un lugar para esconder regalos
+Clóset|ropero|armario = 45
+Debajo de la cama|cama = 28
+Cajuela|coche|carro = 13
+Casa de la abuela|abuela|vecina = 8`;
+{
+const $=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const parse=t=>t.trim().split(/\n\s*\n/).map(b=>{const l=b.trim().split('\n').map(x=>x.trim()).filter(Boolean);
+  return{q:l[0]||'',r:l.slice(1).map(x=>{const m=x.match(/^(.*?)\s*=\s*(\d+)$/);return m&&{s:m[1].split('|').map(y=>y.trim()).filter(Boolean),p:+m[2]}})}});
+const bad=a=>{for(const x of a){if(x.r.length<2||x.r.length>8)return`"${x.q}" necesita de 2 a 8 respuestas.`;if(x.r.some(y=>!y||!y.s.length))return`En "${x.q}" hay una respuesta sin puntos. Ejemplo: Pavo = 30`}return''};
+
+// ---- comparar respuestas ----
+const STOP=new Set('el la los las un una unos unas de del al a y en mi su con lo que se me por para'.split(' '));
+const toks=s=>{const w=s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(Boolean),k=w.filter(x=>!STOP.has(x));
+  return(k.length?k:w).map(x=>x.length>4?x.replace(/(?<=[lrndz])es$|s$/,''):x)};
+const near=(a,b)=>{if(a===b)return true;if(Math.min(a.length,b.length)<5||Math.abs(a.length-b.length)>1)return false;
+  let i=0;while(i<a.length&&a[i]===b[i])i++;const x=a.slice(i),y=b.slice(i);
+  return x.slice(1)===y||x===y.slice(1)||x.slice(1)===y.slice(1)||(x[0]===y[1]&&x[1]===y[0]&&x.slice(2)===y.slice(2))};
+const busca=(txt,r)=>{const t=toks(txt);if(!t.length)return-1;let best=-1,n=0;
+  r.forEach((a,i)=>a.s.forEach(s=>{const k=toks(s);if(k.length>n&&k.every(x=>t.some(y=>near(x,y)))){best=i;n=k.length}}));return best};
+
+// ---- sonido ----
+let ac,son=get('per-son',true);
+const nota=(f,t,d=.18,ty='triangle',v=.2)=>{if(!son)return;try{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume();const o=ac.createOscillator(),g=ac.createGain(),z=ac.currentTime+t;o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(v,z);g.gain.exponentialRampToValueAtTime(.001,z+d);o.connect(g).connect(ac.destination);o.start(z);o.stop(z+d)}catch{}};
+const S={ok(){nota(1047,0);nota(1319,.09);nota(1568,.18,.5)},no(){nota(130,0,.6,'sawtooth',.16);nota(98,.06,.6,'square',.1)},bz(){nota(660,0,.12,'square',.12);nota(880,.12,.25,'square',.12)},gana(){[523,659,784,1047,784,1047,1319].forEach((f,i)=>nota(f,i*.13,.35))},tic(){nota(900,0,.05,'square',.06)}};
+
+// ---- dibujos ----
+const cane=f=>`<g transform="${f?'matrix(-1 0 0 1 100 0)':''}"><path d="M22 88 70 30a14 14 0 0 0-22-18" fill="none" stroke="#fff" stroke-width="15" stroke-linecap="round"/><path d="M22 88 70 30a14 14 0 0 0-22-18" fill="none" stroke="#e01f35" stroke-width="15" stroke-dasharray="9 10"/></g>`;
+const X=c=>`<svg viewBox="0 0 100 100" class="${c}">${cane(0)}${cane(1)}</svg>`;
+{const C=['#e3127e','#ffd22e','#cf1f2e','#2344bd','#f47a1f','#7a2a9b','#3f9b3a'];let o='<g class="swing"><path d="M200-80V110" stroke="#fff6e4" stroke-width="4"/>';
+ for(let i=0;i<7;i++){const a=i*360/7;let st='';for(let k=0;k<5;k++){const y=-78-k*17,w=36-k*7.2;st+=`<path d="M${-w} ${y}h${2*w}l${-7.2} -9h${-2*(w-7.2)}z" fill="#fff6e4" opacity="${k%2?.0:.85}"/>`}
+  o+=`<g transform="translate(200 210) rotate(${a})"><path d="M-42-62 0-168 42-62z" fill="${C[i]}"/>${st}`+[-9,-3,3,9].map((d,j)=>`<path d="M0-166q${d} -14 ${d*2} -26" stroke="${C[(i+j+1)%7]}" stroke-width="4" fill="none" stroke-linecap="round"/>`).join('')+'</g>'}
+ for(let r=78,k=0;r>8;r-=13,k++){let p='';for(let j=0;j<28;j++){const a=j*Math.PI/14;p+=`<circle cx="${(200+r*Math.cos(a)).toFixed(1)}" cy="${(210+r*Math.sin(a)).toFixed(1)}" r="${Math.max(4,r*.13).toFixed(1)}" fill="${C[k%7]}"/>`}o+=`<circle cx="200" cy="210" r="${r}" fill="${C[k%7]}"/>${p}`}
+ $('pinata').innerHTML=o+'</g>'}
+const picado=()=>{const W=innerWidth,n=Math.ceil(W/92),w=W/n,C=['#e3127e','#ffd22e','#cf1f2e','#f47a1f','#7a2a9b'];let o='';
+ for(let i=0;i<n;i++){const x=i*w,c=x+w/2;let d=`M${x+3} 4H${x+w-3}V56`;for(let k=0;k<5;k++)d+=`q${-(w-6)/10} 16 ${-(w-6)/5} 0`;d+='Z';
+  const h=(a,b,r)=>`M${a-r} ${b}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0`;
+  for(let k=0;k<8;k++){const a=k*Math.PI/4;d+=h(c+15*Math.cos(a),30+15*Math.sin(a),4)}d+=h(c,30,6);for(const s of[-1,1]){d+=h(c+s*(w/2-13),14,4)+h(c+s*(w/2-13),47,4)}
+  o+=`<path fill-rule="evenodd" fill="${C[i%5]}" d="${d}"/>`}$('picado').innerHTML=`<path d="M0 4H${W}" stroke="#fff6e4" stroke-width="3"/>`+o};
+picado();addEventListener('resize',picado);
+const dulces=n=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;for(let i=0;i<n;i++){const d=document.createElement('i');d.className='dul';d.style.cssText=`left:${Math.random()*100}vw;background:${['#e3127e','#ffd22e','#cf1f2e','#fff6e4','#f47a1f'][i%5]};border-radius:${i%3?3:9}px;animation-delay:${Math.random()*1.4}s`;document.body.append(d);setTimeout(()=>d.remove(),4600)}};
+let ft;const flash=n=>{$('flash').firstChild.innerHTML=X('').repeat(n);$('flash').classList.add('on');clearTimeout(ft);ft=setTimeout(()=>$('flash').classList.remove('on'),1100)};
+
+// ---- estado ----
+let banco=get('per-preg',null)||ORIG,G=null,hist=[],cond=false,av='',tm=0;
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const foto=()=>{hist.push(JSON.stringify(G));if(hist.length>40)hist.shift()};
+const Q=()=>G.qs[G.i],mult=()=>G.i===G.qs.length-1?3:G.i===G.qs.length-2?2:1;
+const ver=v=>{for(const x of['inicio','juego','final','ctl','bz'])$(x).hidden=x!==v;scrollTo(0,0)};
+const nueva=()=>{const p=shuf(parse(banco)).slice(0,+$('nr').value);
+ G={v:'juego',n:[$('n0').value.trim()||'Rojo',$('n1').value.trim()||'Azul'],pt:[0,0],qs:p,i:0};ronda();hist=[];S.gana();pinta()};
+const ronda=()=>{Object.assign(G,{ab:[],turno:null,fase:'duelo',x:0,bk:0});av='Duelo: ¿quién toca primero su color?'};
+const cierra=t=>{G.fase='fin';G.turno=null;const g=G.bk*mult();G.pt[t]+=g;av=`¡${g} puntos para ${G.n[t]}!`;S.gana();dulces(30)};
+const buzz=t=>{if(!G||G.v!=='juego'||G.fase!=='duelo'||G.turno!==null)return;foto();G.turno=t;av=`Turno de ${G.n[t]}`;S.bz();pinta();$('res').focus({preventScroll:true})};
+const abre=i=>{if(!G||G.v!=='juego'||G.ab.includes(i)||!Q().r[i])return;
+ if(G.fase==='fin'){G.ab.push(i);S.ok();return pinta()}
+ if(G.turno===null){av='Primero toca el color del equipo que va a contestar';return pinta()}
+ foto();G.ab.push(i);G.bk+=Q().r[i].p;S.ok();
+ if(G.fase==='robo')cierra(G.turno);
+ else if(G.ab.length===Q().r.length)cierra(G.turno);
+ else{av=G.fase==='duelo'?`¡Está! El tablero es de ${G.n[G.turno]}`:'¡Ahí está! ¿Otra?';G.fase='juego'}pinta()};
+const tacha=()=>{if(!G||G.v!=='juego'||G.turno===null||G.fase==='fin')return;foto();S.no();
+ if(G.fase==='duelo'){G.turno=1-G.turno;av=`No está. Le toca a ${G.n[G.turno]}`;flash(1)}
+ else if(G.fase==='robo'){flash(1);cierra(1-G.turno)}
+ else{G.x++;flash(G.x);if(G.x>=3){G.fase='robo';G.turno=1-G.turno;av=`${G.n[G.turno]}: un intento para robar`}else av=`Tacha ${G.x} de 3`}pinta()};
+const sigue=()=>{if(!G||G.v!=='juego'||G.fase!=='fin')return;
+ if(G.ab.length<Q().r.length){const f=Q().r.map((_,i)=>i).filter(i=>!G.ab.includes(i));f.forEach((i,k)=>setTimeout(()=>{if(G&&G.fase==='fin'&&!G.ab.includes(i)){G.ab.push(i);S.ok();pinta()}},k*650));return}
+ foto();if(G.i<G.qs.length-1){G.i++;ronda();pinta()}else iniFinal()};
+const undo=()=>{if(!hist.length)return;G=JSON.parse(hist.pop());av='Listo, regresamos un paso';pinta()};
+const pinta=()=>{if(!G)return;put('per-juego',G);if(G.v==='final')return pintaF();ver2('juego');
+ for(const t of[0,1]){const b=$('e'+t);b.children[0].textContent=G.n[t];b.children[1].textContent=G.pt[t];b.className='eq'+(G.turno===t?' on':G.fase==='duelo'&&G.turno===null?' llama':'')}
+ $('ron').textContent=`Ronda ${G.i+1} de ${G.qs.length}`+(mult()>1?`, ×${mult()}`:'');$('bk').textContent=G.bk;$('preg').textContent=Q().q;
+ const T=$('tablero');if(T.dataset.k!==G.i+Q().q){T.dataset.k=G.i+Q().q;T.innerHTML=Q().r.map((_,i)=>`<button class="s" data-i="${i}"><span class="t"></span><span class="p"></span></button>`).join('')}
+ T.style.gridTemplateRows=innerWidth>=760?`repeat(${Math.ceil(Q().r.length/2)},auto)`:'';
+ [...T.children].forEach((b,i)=>{const a=Q().r[i],o=G.ab.includes(i);b.classList.toggle('ab',o);b.classList.toggle('ver',cond&&!o);b.disabled=!cond||o;b.children[0].textContent=o||cond?a.s[0]+(o?'':` (${a.p})`):i+1;b.children[1].textContent=o?a.p:'';b.setAttribute('aria-label',o||cond?`${a.s[0]}, ${a.p}`:`Respuesta ${i+1} tapada`)});
+ $('av').textContent=av;$('tachas').innerHTML=[0,1,2].map(i=>X(i<G.x?'':'no')).join('');
+ const f=G.fase==='fin';$('fRes').hidden=f;$('res').disabled=G.turno===null;$('bX').hidden=f;$('bX').disabled=G.turno===null;$('bUndo').disabled=!hist.length;
+ $('bSig').hidden=!f;$('bSig').textContent=G.ab.length<Q().r.length?'Ver las que faltaron':G.i<G.qs.length-1?'Siguiente ronda':'Ir a la final';publica()};
+const ver2=v=>{if($(v).hidden)ver(v)};
+
+// ---- final ----
+const iniFinal=()=>{G.v='final';G.f={eq:G.pt[0]===G.pt[1]?null:+(G.pt[1]>G.pt[0]),j:0,p:'listo',i:0,a:[[],[]],s:0};pinta()};
+const FQ=parse(FINAL),tope=()=>G.f.j?55:45;
+const pts=(j,i)=>{const a=G.f.a[j][i];return a&&a.k>=0?FQ[i].r[a.k].p:0},tot=()=>[0,1].reduce((s,j)=>s+FQ.reduce((z,_,i)=>z+pts(j,i),0),0);
+const pintaF=()=>{ver2('final');const f=G.f,n=E(G.n[f.eq??0]);let h='';
+ if(f.eq===null)h=`<h2>¡Empate a ${G.pt[0]}!</h2><p>¿Qué equipo juega la final?</p><div class="row"><button class="go" data-eq="0">${E(G.n[0])}</button><button class="go" data-eq="1">${E(G.n[1])}</button></div>`;
+ else if(f.p==='listo')h=`<h2>${f.j?'Que pase la segunda persona':'A la final: '+n}</h2><p>${f.j?'No se vale repetir respuestas. Tienes 55 segundos.':'Escojan a dos personas. La segunda se sale para no escuchar. Son 5 preguntas en 45 segundos.'}</p><p>Entre las dos tienen que juntar 200 puntos.</p><div class="row"><button class="go" id="fGo">Arrancar el reloj</button></div>`;
+ else if(f.p==='va')h=`<b class="num" id="reloj">${f.s}</b><h2>${E(FQ[f.i].q)}</h2><p id="fM" role="status">Pregunta ${f.i+1} de 5</p><form id="fF"><input id="fI" aria-label="Tu respuesta" autocomplete="off" placeholder="Lo primero que se te ocurra"><button class="go">Va</button><button type="button" id="fP">Paso</button></form>`;
+ else{const t=tot(),g=t>=200;h=`<h2>${g?`¡Piñata rota por ${n}!`:`¡Victoria para ${n}!`}</h2><b class="num" id="reloj">${t}</b><p>${g?'Llegaron a los 200 puntos. ¡Bolo para todos!':`Les faltaron ${200-t} puntos para la piñata, pero ganaron el juego.`}</p>`+FQ.map((q,i)=>`<div class="fr"><b>${E(q.q)}</b>${[0,1].map(j=>`<span>${E(f.a[j][i]?.t||'Nada')}<b>${pts(j,i)}</b></span>`).join('')}</div>`).join('')+`<div class="row"><button class="go" id="fN">Jugar otra vez</button></div>`}
+ $('final').innerHTML=h;
+ if(f.p==='va'){$('fI').focus();if(!tm)tm=setInterval(()=>{if(!G||G.v!=='final'||f.p!=='va'){clearInterval(tm);tm=0;return}f.s--;const r=$('reloj');if(r)r.textContent=f.s;if(f.s<=10)S.tic();if(f.s<=0)acaba()},1000)}publica()};
+const acaba=()=>{const f=G.f;clearInterval(tm);tm=0;if(f.j){f.p='fin';S.gana();dulces(tot()>=200?120:40)}else{f.j=1;f.p='listo';f.i=0;S.bz()}pinta()};
+const resp=t=>{const f=G.f,k=t?busca(t,FQ[f.i].r):-1,o=f.j&&f.a[0][f.i];if(o&&t&&((k>=0&&o.k===k)||(k<0&&toks(t).join()===toks(o.t).join()))){S.no();$('fM').textContent='Ésa ya la dijeron. ¡Otra!';$('fI').value='';return $('fI').focus()}
+ f.a[f.j][f.i]={t,k};if(f.i>=4)acaba();else{f.i++;pinta()}};
+$('final').onsubmit=e=>{e.preventDefault();const t=$('fI').value.trim();if(t)resp(t)};
+$('final').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.eq){G.f.eq=+b.dataset.eq;pinta()}else if(b.id==='fGo'){G.f.p='va';G.f.s=tope();pinta()}else if(b.id==='fP')resp('');else if(b.id==='fN'){G=null;put('per-juego',null);casa()}};
+
+// ---- botones ----
+const casa=()=>{clearInterval(tm);tm=0;ver('inicio');$('bSeguir').hidden=!get('per-juego',null)};
+$('fIni').onsubmit=e=>{e.preventDefault();put('per-n',[$('n0').value,$('n1').value]);nueva()};
+$('bSeguir').onclick=()=>{G=get('per-juego',null);hist=[];av='Seguimos donde se quedaron';if(G?.f?.p==='va')G.f.p='listo';pinta()};
+$('e0').onclick=()=>buzz(0);$('e1').onclick=()=>buzz(1);$('bX').onclick=tacha;$('bUndo').onclick=undo;$('bSig').onclick=sigue;
+$('tablero').onclick=e=>{const b=e.target.closest('.s');if(b&&cond)abre(+b.dataset.i)};
+$('fRes').onsubmit=e=>{e.preventDefault();const t=$('res').value.trim();if(!t)return;const r=Q().r,k=busca(t,r);$('res').value='';if(k<0)tacha();else if(G.ab.includes(k)){av=`"${r[k].s[0]}" ya está abierta. Digan otra`;pinta()}else abre(k)};
+$('bCond').onclick=()=>{cond=!cond;$('bCond').setAttribute('aria-pressed',cond);$('bCond').textContent=cond?'Tapar respuestas':'Modo conductor';pinta()};
+const pson=()=>$('bSon').textContent='Sonido: '+(son?'sí':'no');pson();$('bSon').onclick=()=>{son=!son;put('per-son',son);pson()};
+$('bSalir').onclick=()=>$('dSal').showModal();$('siSal').onclick=()=>{$('dSal').close();G=null;casa()};
+$('bReglas').onclick=()=>$('dReg').showModal();$('bEdit').onclick=()=>{$('txt').value=banco;$('edM').textContent='';$('dEd').showModal()};
+document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+$('edOk').onclick=()=>{const a=parse($('txt').value),m=a.length<3?'Pon por lo menos 3 preguntas.':bad(a);if(!m){a.forEach(x=>x.r.sort((p,q)=>q.p-p.p));banco=a.map(x=>x.q+'\n'+x.r.map(y=>y.s.join('|')+' = '+y.p).join('\n')).join('\n\n');put('per-preg',banco)}$('edM').textContent=m||`Guardadas ${a.length} preguntas. Salen en la próxima partida.`};
+$('edRs').onclick=()=>{banco=ORIG;put('per-preg',null);$('txt').value=ORIG;$('edM').textContent='Regresaron las preguntas originales.'};
+addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||document.querySelector('dialog[open]')||e.ctrlKey||e.metaKey)return;const k=e.key.toLowerCase();if(k==='a')buzz(0);if(k==='l')buzz(1)});
+addEventListener('resize',()=>{if(G&&G.v==='juego')pinta()});
+
+// ===== CELULARES: sólo en tu página de GitHub, con tu mismo Firebase =====
+// Usa chat/mensaje, así que tus botones btn_team_red y btn_team_blue también funcionan.
+const EN=/\.github\.io$/.test(location.hostname)||window.__fbTest,rol=location.hash.slice(1);let db=null;
+const carga=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=no;document.head.append(s)});
+const conecta=async()=>{if(!window.firebase){const b='https://www.gstatic.com/firebasejs/8.10.0/firebase-';await carga(b+'app.js');await carga(b+'database.js')}
+ firebase.initializeApp({apiKey:"AIzaSyC-gy5r8gCPL1mJk6JlXfLmwAW_gtoaYkw",authDomain:"rondapreguntas.firebaseapp.com",databaseURL:"https://rondapreguntas-default-rtdb.firebaseio.com",projectId:"rondapreguntas"});return firebase.database()};
+const manda=m=>db.ref('chat/mensaje').set(m+'#'+Date.now()+Math.random().toString(36).slice(2,6));
+let falla='';
+function publica(){if(!db||rol)return;const j=G&&G.v==='juego';db.ref('chat/navidad').set(JSON.stringify(j?{q:Q().q,r:Q().r.map(a=>[a.s[0],a.p]),ab:G.ab,n:G.n,pt:G.pt,t:G.turno,f:G.fase,av}:{av:G?'La final se juega en la pantalla.':'Empieza la partida en la pantalla.'})).catch(()=>{falla='Firebase no dejó guardar en chat/navidad. Revisa las reglas de tu base.'})}
+const cmd={rojo:()=>buzz(0),azul:()=>buzz(1),error:tacha,sig:sigue,undo};
+const oye=()=>{let first=true;db.ref('chat/mensaje').on('value',s=>{const v=String(s.val()??'');if(first){first=false;if(!v.includes('#')&&/^(rojo|azul|error|bien)$/i.test(v))db.ref('chat/mensaje').set('-');return}
+ const c=v.split('#')[0].toLowerCase();if(cmd[c])cmd[c]();else if(/^abre\d$/.test(c))abre(+c[4]);if(!v.includes('#')&&v!=='-')db.ref('chat/mensaje').set('-')})};
+const pCtl=s=>{$('ctl').innerHTML=`<p>${E(s.av||'')}</p>`+(s.q?`<h2>${E(s.q)}</h2><div class="lst">${s.r.map((a,i)=>`<button data-m="abre${i}" class="${s.ab.includes(i)?'ya':''}" ${s.ab.includes(i)?'disabled':''}><span>${E(a[0])}</span><span>${+a[1]}</span></button>`).join('')}</div><div class="big">${s.f==='fin'?'<button class="go" data-m="sig">Siguiente</button>':`<button data-m="error" style="background:var(--rojo);color:#fff" ${s.t===null?'disabled':''}>Tacha</button>`}<button data-m="undo">Deshacer</button>${s.f==='duelo'&&s.t===null?`<button data-m="rojo">Primero ${E(s.n[0])}</button><button data-m="azul">Primero ${E(s.n[1])}</button>`:''}</div><p>${E(s.n[0])} ${+s.pt[0]} · ${E(s.n[1])} ${+s.pt[1]}</p>`:'')};
+const arranca=async()=>{
+ const n=get('per-n',null);if(n){$('n0').value=n[0];$('n1').value=n[1]}
+ const remoto=EN&&/^(control|rojo|azul)$/.test(rol);if(!remoto)casa();if(!EN)return;
+ const dest=rol==='control'?'ctl':'bz';if(remoto){ver(dest);$(dest).textContent='Conectando…'}
+ try{db=await conecta()}catch{if(remoto)$(dest).textContent='No hubo conexión. Revisa el internet y recarga.';return}
+ if(!remoto){$('bCel').hidden=false;oye();publica();return}
+ if(rol==='control'){db.ref('chat/navidad').on('value',s=>{let v;try{v=JSON.parse(s.val())}catch{}pCtl(v||{av:'Abre el juego en la pantalla grande.'})});$('ctl').onclick=e=>{const b=e.target.closest('[data-m]');if(b)manda(b.dataset.m)}}
+ else{$('bz').innerHTML=`<button style="background:var(--${rol})">¡Yo!</button>`;$('bz').firstChild.onclick=()=>{manda(rol);navigator.vibrate?.(60)}}};
+$('bCel').onclick=async()=>{const u=location.href.split('#')[0],L=[['Conductor','control'],['Botón rojo','rojo'],['Botón azul','azul']];
+ $('qrs').innerHTML=L.map(l=>`<div><b>${l[0]}</b><div class="q"></div><a href="${E(u)}#${l[1]}" target="_blank" rel="noopener">${E(u.replace(/^https?:\/\//,''))}#${l[1]}</a></div>`).join('');$('celM').textContent=falla;$('dCel').showModal();
+ try{if(!window.QRCode)await carga('https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js');document.querySelectorAll('#qrs .q').forEach((d,i)=>new QRCode(d,{text:u+'#'+L[i][1],width:140,height:140}))}catch{document.querySelectorAll('#qrs .q').forEach(d=>d.remove())}};
+addEventListener('hashchange',()=>{if(EN)location.reload()});
+window.claude?.hot?.snapshot?.(()=>({G}));
+const boot=d=>{arranca();if(d?.G){G=d.G;if(G.f?.p==='va')G.f.p='listo';av='';pinta()}};
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>
