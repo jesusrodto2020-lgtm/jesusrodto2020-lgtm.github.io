@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>100 Peregrinos Dijeron</title>
-<meta name="claude:search" content="Juego navideño de preguntas para dos equipos, estilo concurso de encuestas familiares. Los equipos adivinan las respuestas más populares, juntan tres tachas, roban puntos y juegan una ronda final con reloj. Tiene piñata, papel picado, sonidos y un editor para poner preguntas propias.">
+<meta name="claude:search" content="Juego navideño de preguntas para dos equipos, estilo concurso de encuestas familiares. Los equipos adivinan las respuestas más populares, juntan tres tachas, roban puntos y juegan una ronda final que vale triple. Tiene piñata, papel picado, sonidos y un editor para poner preguntas propias.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chango&family=Asap:wght@500;700;800&display=swap">
 <style>
 :root{color-scheme:light;--agua:#00838c;--agua2:#006a73;--rosa:#e3127e;--vino:#40082a;--vino2:#5e1240;--sol:#ffd22e;--crema:#fff6e4;--rojo:#cf1f2e;--azul:#2344bd;--ink:#2b0a1e}
@@ -49,7 +49,7 @@ label{display:block;font-weight:700}
         <label>Equipo rojo<input id="n0" maxlength="18" value="Los Ponches" autocomplete="off"></label>
         <label>Equipo azul<input id="n1" maxlength="18" value="Las Piñatas" autocomplete="off"></label>
       </div>
-      <label>¿Cuántas rondas?<select id="nr"><option value="3">3, rapidito</option><option value="4">4, como en el programa</option><option value="6" selected>6, todas las preguntas</option></select></label>
+      <label>¿Cuántas rondas?<select id="nr"><option value="3">3, rapidito</option><option value="4">4, como en el programa</option><option value="7" selected>7, todas las preguntas</option></select></label>
       <button class="go" type="submit">Empezar la posada</button>
       <div class="row"><button type="button" class="soft" id="bSeguir" hidden>Seguir la partida guardada</button><button type="button" class="soft" id="bReglas">Cómo se juega</button><button type="button" class="soft" id="bEdit">Poner mis preguntas</button><button type="button" class="soft" id="bCel" hidden>Conectar celulares</button></div>
     </form>
@@ -101,10 +101,6 @@ label{display:block;font-weight:700}
 
 <style>
 #final{text-align:center}#final h2{font-size:clamp(28px,5vw,46px);margin:10px 0}
-#reloj{font-size:76px;color:var(--sol)}
-#fF{display:grid;grid-template-columns:1fr auto auto;gap:10px;max-width:640px;margin:16px auto}
-.fr{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 0;border-bottom:2px solid var(--agua2);text-align:left}
-.fr>b{grid-column:1/-1}.fr span{display:flex;justify-content:space-between;gap:8px;background:var(--crema);color:var(--ink);padding:8px 12px;border-radius:8px;overflow-wrap:anywhere}
 #final .row{justify-content:center;margin-top:18px}
 </style>
 <section id="final" hidden></section>
@@ -137,8 +133,8 @@ dialog::backdrop{background:#2b0a1ecc}dialog h2{font-size:26px;margin-bottom:10p
 <li><b>Duelo:</b> pasa uno de cada equipo. El primero que toque su color contesta, y luego el otro. Se queda el tablero la respuesta más alta. Si el primero dice la número 1, gana directo.</li>
 <li><b>Tablero:</b> el equipo que ganó el duelo sigue jugando. Escriban cada respuesta; si está, se abre sola.</li>
 <li><b>Tachas:</b> a la tercera, el otro equipo tiene un solo intento para robarse los puntos.</li>
-<li><b>Premios:</b> la penúltima ronda vale doble y la última triple.</li>
-<li><b>Final:</b> dos personas del equipo ganador contestan la misma pregunta con reloj, sin repetir respuesta. La meta es 40 puntos entre las dos.</li></ol>
+<li><b>Premios:</b> la penúltima ronda vale doble y la última, la final, triple.</li>
+<li><b>Ronda final:</b> es una ronda como las demás, pero vale triple. Al terminar gana quien tenga más puntos.</li></ol>
 <p>En computadora, la tecla A es del rojo y la L del azul. Si manejan todo en un solo aparato, el <b>Modo conductor</b> enseña las respuestas y las abre con un toque.</p><button data-c>Ya entendí</button></dialog>
 <dialog id="dEd"><h2>Mis preguntas</h2><p>Primero la pregunta y abajo cada respuesta con sus puntos. Deja un renglón vacío entre preguntas. Con | agregas otras formas de decirla.</p>
 <textarea id="txt" aria-label="Mis preguntas"></textarea><p id="edM" role="status"></p>
@@ -237,12 +233,12 @@ const dulces=n=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return
 let ft;const flash=n=>{$('flash').firstChild.innerHTML=X('').repeat(n);$('flash').classList.add('on');clearTimeout(ft);ft=setTimeout(()=>$('flash').classList.remove('on'),1100)};
 
 // ---- estado ----
-let conCtl=false,banco=get('per-preg',null)||ORIG,G=null,hist=[],cond=false,av='',tm=0;
+let conCtl=false,banco=get('per-preg',null)||ORIG,G=null,hist=[],cond=false,av='';
 const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const foto=()=>{hist.push(JSON.stringify(G));if(hist.length>40)hist.shift()};
 const Q=()=>G.qs[G.i],mult=()=>G.i===G.qs.length-1?3:G.i===G.qs.length-2?2:1;
 const ver=v=>{for(const x of['inicio','juego','final','ctl','bz'])$(x).hidden=x!==v;scrollTo(0,0)};
-const nueva=()=>{const p=shuf(parse(banco)).slice(0,+$('nr').value);
+const nueva=()=>{const c=+$('nr').value,p=banco===ORIG?[...shuf(parse(ORIG)).slice(0,c-1),...parse(FINAL)]:shuf(parse(banco)).slice(0,c);
  G={v:'juego',n:[$('n0').value.trim()||'Rojo',$('n1').value.trim()||'Azul'],pt:[0,0],qs:p,i:0};ronda();hist=[];S.gana();pinta()};
 const ronda=()=>{Object.assign(G,{ab:[],turno:null,fase:'duelo',x:0,bk:0,d:null,fd:false});av='Duelo: ¿quién toca primero su color?'};
 const cierra=t=>{G.fase='fin';G.turno=null;const g=G.bk*mult();G.pt[t]+=g;av=`¡${g} puntos para ${G.n[t]}!`;S.gana();dulces(30)};
@@ -265,42 +261,29 @@ const tacha=()=>{if(!G||G.v!=='juego'||G.turno===null||G.fase==='fin')return;fot
  else{G.x++;flash(G.x);if(G.x>=3){G.fase='robo';G.turno=1-G.turno;av=`${G.n[G.turno]}: un intento para robar`}else av=`Tacha ${G.x} de 3`}pinta()};
 const sigue=()=>{if(!G||G.v!=='juego'||G.fase!=='fin')return;
  if(G.ab.length<Q().r.length){const f=Q().r.map((_,i)=>i).filter(i=>!G.ab.includes(i));f.forEach((i,k)=>setTimeout(()=>{if(G&&G.fase==='fin'&&!G.ab.includes(i)){G.ab.push(i);S.ok();pinta()}},k*650));return}
- foto();if(G.i<G.qs.length-1){G.i++;ronda();pinta()}else iniFinal()};
+ foto();if(G.i<G.qs.length-1){G.i++;ronda();pinta()}else{G.v='final';S.gana();dulces(120);pinta()}};
 const undo=()=>{if(!hist.length)return;G=JSON.parse(hist.pop());av='Listo, regresamos un paso';pinta()};
 const pinta=()=>{if(!G)return;put('per-juego',G);if(G.v==='final')return pintaF();ver2('juego');
  for(const t of[0,1]){const b=$('e'+t);b.children[0].textContent=G.n[t];b.children[1].textContent=G.pt[t];b.className='eq'+(G.turno===t?' on':G.fase==='duelo'&&G.turno===null?' llama':'')}
- $('ron').textContent=`Ronda ${G.i+1} de ${G.qs.length}`+(mult()>1?`, ×${mult()}`:'');$('bk').textContent=G.bk;$('preg').textContent=Q().q;
+ $('ron').textContent=(G.i===G.qs.length-1?'Ronda final':`Ronda ${G.i+1} de ${G.qs.length}`)+(mult()>1?`, ×${mult()}`:'');$('bk').textContent=G.bk;$('preg').textContent=Q().q;
  const T=$('tablero');if(T.dataset.k!==G.i+Q().q){T.dataset.k=G.i+Q().q;T.innerHTML=Q().r.map((_,i)=>`<button class="s" data-i="${i}"><span class="t"></span><span class="p"></span></button>`).join('')}
  T.style.gridTemplateRows=innerWidth>=760?`repeat(${Math.ceil(Q().r.length/2)},auto)`:'';
  [...T.children].forEach((b,i)=>{const a=Q().r[i],o=G.ab.includes(i);b.classList.toggle('ab',o);b.classList.toggle('ver',cond&&!o);b.disabled=!cond||o;b.children[0].textContent=o||cond?a.s[0]+(o?'':` (${a.p})`):i+1;b.children[1].textContent=o?a.p:'';b.setAttribute('aria-label',o||cond?`${a.s[0]}, ${a.p}`:`Respuesta ${i+1} tapada`)});
  $('av').textContent=av;$('tachas').innerHTML=[0,1,2].map(i=>X(i<G.x?'':'no')).join('');
  const f=G.fase==='fin';$('fRes').hidden=f||conCtl;$('res').disabled=G.turno===null;$('bX').hidden=f||conCtl;$('bCond').hidden=conCtl;$('bAqui').hidden=!conCtl;$('bX').disabled=G.turno===null;$('bUndo').disabled=!hist.length;
- $('bSig').hidden=!f;$('bSig').textContent=G.ab.length<Q().r.length?'Ver las que faltaron':G.i<G.qs.length-1?'Siguiente ronda':'Ir a la final';publica()};
+ $('bSig').hidden=!f;$('bSig').textContent=G.ab.length<Q().r.length?'Ver las que faltaron':G.i<G.qs.length-1?(G.i===G.qs.length-2?'Ir a la ronda final':'Siguiente ronda'):'Ver quién ganó';publica()};
 const ver2=v=>{if($(v).hidden)ver(v)};
 
-// ---- final ----
-const iniFinal=()=>{G.v='final';G.f={eq:G.pt[0]===G.pt[1]?null:+(G.pt[1]>G.pt[0]),j:0,p:'listo',i:0,a:[[],[]],s:0};pinta()};
-const FQ=parse(FINAL),META=FQ.length*40,tope=()=>FQ.length>1?FQ.length*(G.f.j?11:9):G.f.j?20:15;
-const pts=(j,i)=>{const a=G.f.a[j][i];return a&&a.k>=0?FQ[i].r[a.k].p:0},tot=()=>[0,1].reduce((s,j)=>s+FQ.reduce((z,_,i)=>z+pts(j,i),0),0);
-const pintaF=()=>{ver2('final');const f=G.f,n=E(G.n[f.eq??0]);let h='';
- if(f.eq===null)h=`<h2>¡Empate a ${G.pt[0]}!</h2><p>¿Qué equipo juega la final?</p><div class="row"><button class="go" data-eq="0">${E(G.n[0])}</button><button class="go" data-eq="1">${E(G.n[1])}</button></div>`;
- else if(f.p==='listo')h=`<h2>${f.j?'Que pase la segunda persona':'A la final: '+n}</h2><p>${f.j?'No se vale repetir la respuesta. Tienes '+tope()+' segundos.':'Escojan a dos personas. La segunda se sale para no escuchar. '+(FQ.length>1?`Son ${FQ.length} preguntas`:'Es una sola pregunta')+` en ${tope()} segundos.`}</p><p>Entre las dos tienen que juntar ${META} puntos.</p><div class="row"><button class="go" id="fGo">Arrancar el reloj</button></div>`;
- else if(f.p==='va')h=`<b class="num" id="reloj">${f.s}</b><h2>${E(FQ[f.i].q)}</h2><p id="fM" role="status">${FQ.length>1?`Pregunta ${f.i+1} de ${FQ.length}`:'Una sola respuesta'}</p><form id="fF" ${conCtl?'hidden':''}><input id="fI" aria-label="Tu respuesta" autocomplete="off" placeholder="Lo primero que se te ocurra"><button class="go">Va</button><button type="button" id="fP">Paso</button></form>`;
- else{const t=tot(),g=t>=META;h=`<h2>${g?`¡Piñata rota por ${n}!`:`¡Victoria para ${n}!`}</h2><b class="num" id="reloj">${t}</b><p>${g?'Llegaron a la meta de '+META+' puntos. ¡Bolo para todos!':`Les faltaron ${META-t} puntos para la piñata, pero ganaron el juego.`}</p>`+FQ.map((q,i)=>`<div class="fr"><b>${E(q.q)}</b>${[0,1].map(j=>`<span>${E(f.a[j][i]?.t||'Nada')}<b>${pts(j,i)}</b></span>`).join('')}</div>`).join('')+`<div class="row"><button class="go" id="fN">Jugar otra vez</button></div>`}
- $('final').innerHTML=h;
- if(f.p==='va'){if(!conCtl)$('fI').focus();if(!tm)tm=setInterval(()=>{if(!G||G.v!=='final'||f.p!=='va'){clearInterval(tm);tm=0;return}f.s--;const r=$('reloj');if(r)r.textContent=f.s;if(f.s<=10)S.tic();if(f.s<=0)acaba()},1000)}publica()};
-const acaba=()=>{const f=G.f;clearInterval(tm);tm=0;if(f.j){f.p='fin';S.gana();dulces(tot()>=META?120:40)}else{f.j=1;f.p='listo';f.i=0;S.bz()}pinta()};
-const resp=t=>{const f=G.f,k=t?busca(t,FQ[f.i].r):-1,o=f.j&&f.a[0][f.i];if(o&&t&&((k>=0&&o.k===k)||(k<0&&toks(t).join()===toks(o.t).join()))){S.no();$('fM').textContent='Ésa ya la dijeron. ¡Otra!';$('fI').value='';return $('fI').focus()}
- pon(t,k)};
-const pon=(t,k)=>{const f=G.f;f.a[f.j][f.i]={t,k};S[k>=0?'ok':'no']();if(f.i>=FQ.length-1)acaba();else{f.i++;pinta()}};
+// ---- quién ganó ----
+const gano=()=>G.pt[0]===G.pt[1]?`¡Empate a ${G.pt[0]}!`:`¡Victoria para ${G.n[+(G.pt[1]>G.pt[0])]}!`;
+const pintaF=()=>{ver2('final');$('final').innerHTML=`<h2>${E(gano())}</h2><div class="two">${[0,1].map(t=>`<div class="eq" style="background:var(--${t?'azul':'rojo'})"><span>${E(G.n[t])}</span><b class="num">${+G.pt[t]}</b></div>`).join('')}</div><p>¡Bolo para todos!</p><div class="row"><button class="go" id="fN">Jugar otra vez</button></div>`;publica()};
 const otra=()=>{G=null;put('per-juego',null);casa();publica()};
-$('final').onsubmit=e=>{e.preventDefault();const t=$('fI').value.trim();if(t)resp(t)};
-$('final').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.eq){G.f.eq=+b.dataset.eq;pinta()}else if(b.id==='fGo'){G.f.p='va';G.f.s=tope();pinta()}else if(b.id==='fP')resp('');else if(b.id==='fN')otra()};
+$('final').onclick=e=>{if(e.target.closest('#fN'))otra()};
 
 // ---- botones ----
-const casa=()=>{clearInterval(tm);tm=0;ver('inicio');$('bSeguir').hidden=!get('per-juego',null)};
+const casa=()=>{ver('inicio');$('bSeguir').hidden=!get('per-juego',null)};
 $('fIni').onsubmit=e=>{e.preventDefault();put('per-n',[$('n0').value,$('n1').value]);nueva()};
-$('bSeguir').onclick=()=>{G=get('per-juego',null);hist=[];av='Seguimos donde se quedaron';if(G?.f?.p==='va')G.f.p='listo';pinta()};
+$('bSeguir').onclick=()=>{G=get('per-juego',null);hist=[];av='Seguimos donde se quedaron';pinta()};
 $('e0').onclick=()=>buzz(0);$('e1').onclick=()=>buzz(1);$('bX').onclick=tacha;$('bUndo').onclick=undo;$('bSig').onclick=sigue;
 $('tablero').onclick=e=>{const b=e.target.closest('.s');if(b&&cond)abre(+b.dataset.i)};
 $('fRes').onsubmit=e=>{e.preventDefault();const t=$('res').value.trim();if(!t)return;const r=Q().r,k=busca(t,r);$('res').value='';if(k<0)tacha();else if(G.ab.includes(k)){av=`"${r[k].s[0]}" ya está abierta. Digan otra`;pinta()}else abre(k)};
@@ -323,26 +306,23 @@ const conecta=async()=>{if(!window.firebase){const b='https://www.gstatic.com/fi
  firebase.initializeApp({apiKey:"AIzaSyC-gy5r8gCPL1mJk6JlXfLmwAW_gtoaYkw",authDomain:"rondapreguntas.firebaseapp.com",databaseURL:"https://rondapreguntas-default-rtdb.firebaseio.com",projectId:"rondapreguntas"});return firebase.database()};
 const manda=m=>db.ref('chat/mensaje').set(m+'#'+Date.now()+Math.random().toString(36).slice(2,6));
 let falla='';
-function publica(){if(!db||rol)return;const c=conCtl?1:0,f=G&&G.f;let o={v:'inicio',av:'Todo listo para empezar.'};
+function publica(){if(!db||rol)return;const c=conCtl?1:0;let o={v:'inicio',av:'Todo listo para empezar.'};
  if(G&&G.v==='juego')o={v:'juego',q:Q().q,r:Q().r.map(a=>[a.s[0],a.p,a.s]),ab:G.ab,n:G.n,pt:G.pt,t:G.turno,f:G.fase,x:G.x,av,sg:$('bSig').textContent};
- else if(f){o={v:'final',p:f.eq===null?'empate':f.p,j:f.j,n:G.n,av:f.p==='fin'?`Final terminada: ${tot()} puntos`:`Final: persona ${f.j+1} de 2`};
-  if(f.p==='va')Object.assign(o,{i:f.i,q:FQ[f.i].q,r:FQ[f.i].r.map(a=>[a.s[0],a.p,a.s]),ab:f.j&&f.a[0][f.i]?.k>=0?[f.a[0][f.i].k]:[]})}
+ else if(G)o={v:'final',n:G.n,pt:G.pt,av:gano()};
  db.ref('chat/navidad').set(JSON.stringify({...o,c})).catch(()=>{falla='Firebase no dejó guardar en chat/navidad. Revisa las reglas de tu base.'})}
-const enF=p=>G&&G.v==='final'&&G.f.eq!==null&&G.f.p===p;
-const elige=k=>{if(!enF('va')||!FQ[G.f.i].r[k])return;const o=G.f.j&&G.f.a[0][G.f.i];if(o&&o.k===k)return S.no();pon(FQ[G.f.i].r[k].s[0],k)};
 const cmd={rojo:()=>buzz(0),azul:()=>buzz(1),error:tacha,sig:sigue,undo,hola(){conCtl=true;put('per-ctl',true);G?pinta():publica()},inicia(){if(!G)nueva()},
- eq0(){if(G?.f&&G.f.eq===null){G.f.eq=0;pinta()}},eq1(){if(G?.f&&G.f.eq===null){G.f.eq=1;pinta()}},reloj(){if(enF('listo')){G.f.p='va';G.f.s=tope();pinta()}},noesta(){if(enF('va'))pon('No estuvo',-1)},otra(){if(enF('fin'))otra()}};
+ otra(){if(G?.v==='final')otra()}};
 const oye=()=>{let first=true;db.ref('chat/mensaje').on('value',s=>{const v=String(s.val()??'');if(first){first=false;if(!v.includes('#')&&/^(rojo|azul|error|bien)$/i.test(v))db.ref('chat/mensaje').set('-');return}
- const c=v.split('#')[0].toLowerCase();if(cmd[c])cmd[c]();else if(/^abre\d$/.test(c)){if(G&&G.v==='final')elige(+c[4]);else abre(+c[4])}if(!v.includes('#')&&v!=='-')db.ref('chat/mensaje').set('-')})};
+ const c=v.split('#')[0].toLowerCase();if(cmd[c])cmd[c]();else if(/^abre\d$/.test(c))abre(+c[4]);if(!v.includes('#')&&v!=='-')db.ref('chat/mensaje').set('-')})};
 let cs={},cm='';
-const pCtl=s=>{const B=(m,t,k='',d='')=>`<button data-m="${m}" class="${k}" ${d}>${E(t)}</button>`,n=s.n||[],duelo=s.v==='juego'&&s.f==='duelo'&&s.t===null,juega=(s.v==='juego'&&s.f!=='fin')||(s.v==='final'&&s.p==='va');
+const pCtl=s=>{const B=(m,t,k='',d='')=>`<button data-m="${m}" class="${k}" ${d}>${E(t)}</button>`,n=s.n||[],duelo=s.v==='juego'&&s.f==='duelo'&&s.t===null,juega=(s.v==='juego'&&s.f!=='fin');
  if(cs.q!==s.q||cs.j!==s.j){$('cI').value='';cm=''}cs=s;
  const que=s.v==='inicio'?'Toca Empezar partida. Los nombres y las rondas se ponen en la pantalla grande.':duelo?'Espera a que aprieten su botón, o toca aquí quién fue primero.':s.v==='juego'&&s.f==='fin'?'Se acabó la ronda.':juega?'¿La dijeron bien? Tócala o escríbela. ¿No está? Toca el botón rojo.':'';
  $('cA').textContent=s.av||'';$('cQ').textContent=s.q||'';$('cH').textContent=que;$('cE').textContent=s.x?`Tachas: ${s.x} de 3`:'';$('cM').textContent=cm;
  $('cF').hidden=!juega||duelo;
  $('cL').innerHTML=(s.r||[]).map((a,i)=>{const y=s.ab.includes(i);return`<button data-m="abre${i}" class="${y?'ya':''}" ${y||duelo?'disabled':''}><span>${E(a[0])}</span><span>${+a[1]}</span></button>`}).join('');
  $('cB').innerHTML=s.v==='inicio'?B('inicia','Empezar partida','go'):s.v==='juego'?(duelo?B('rojo','Primero '+n[0],'cr')+B('azul','Primero '+n[1],'ca'):s.f==='fin'?B('sig',s.sg,'go'):B('error','Tacha','cr'))+B('undo','Deshacer')
-  :s.p==='empate'?B('eq0','Juega '+n[0],'cr')+B('eq1','Juega '+n[1],'ca'):s.p==='listo'?B('reloj','Arrancar el reloj','go'):s.p==='va'?B('noesta','No está o paso','cr'):s.p==='fin'?B('otra','Jugar otra vez','go'):'';
+  :s.v==='final'?B('otra','Jugar otra vez','go'):'';
  $('cP').textContent=s.pt?`${n[0]}: ${+s.pt[0]} puntos. ${n[1]}: ${+s.pt[1]} puntos.`:''};
 const arranca=async()=>{
  const n=get('per-n',null);if(n){$('n0').value=n[0];$('n1').value=n[1]}
@@ -361,7 +341,7 @@ $('bCel').onclick=async()=>{const u=location.href.split('#')[0],L=[['Operador','
  try{if(!window.QRCode)await carga('https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js');document.querySelectorAll('#qrs .q').forEach((d,i)=>new QRCode(d,{text:u+'#'+L[i][1],width:140,height:140}))}catch{document.querySelectorAll('#qrs .q').forEach(d=>d.remove())}};
 addEventListener('hashchange',()=>{if(EN)location.reload()});
 window.claude?.hot?.snapshot?.(()=>({G}));
-const boot=d=>{arranca();if(d?.G){G=d.G;if(G.f?.p==='va')G.f.p='listo';av='';pinta()}};
+const boot=d=>{arranca();if(d?.G){G=d.G;av='';pinta()}};
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
 }
 </script>
