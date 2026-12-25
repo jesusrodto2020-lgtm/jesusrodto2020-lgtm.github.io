@@ -95,7 +95,7 @@ label{display:block;font-weight:700}
   <form id="fRes"><input id="res" aria-label="Respuesta del equipo" placeholder="Escribe lo que dijeron" autocomplete="off"><button class="go">Va</button></form>
   <div class="row" id="acc">
     <button class="go" id="bSig" hidden></button>
-    <button id="bX">Tacha</button><button id="bUndo">Deshacer</button><button id="bCond" aria-pressed="false">Modo conductor</button><button id="bSon">Sonido: sí</button><button id="bSalir">Salir</button>
+    <button id="bX">Tacha</button><button id="bUndo">Deshacer</button><button id="bCond" aria-pressed="false">Modo conductor</button><button id="bAqui" hidden>Manejar desde aquí</button><button id="bSon">Sonido: sí</button><button id="bSalir">Salir</button>
   </div>
 </section>
 
@@ -113,6 +113,7 @@ label{display:block;font-weight:700}
 #ctl{max-width:560px;margin:auto}#ctl h2{font-size:24px;margin:12px 0}
 #ctl .lst{display:grid;gap:8px}#ctl .lst button{display:flex;justify-content:space-between;text-align:left}
 #ctl .lst .ya{background:var(--agua2);color:var(--crema)}
+#cF{display:grid;grid-template-columns:1fr auto;gap:8px;margin:8px 0}#ctl .cr{background:var(--rojo);color:#fff}#ctl .ca{background:var(--azul);color:#fff}#ctl p{margin:8px 0}#cA{font-weight:800;font-size:19px}
 #ctl .big{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
 #bz{display:grid;place-items:center;min-height:75vh;text-align:center}
 #bz button{width:min(78vw,380px);aspect-ratio:1;border-radius:50%;color:#fff;font:400 34px Chango,sans-serif;border:10px solid var(--sol);touch-action:manipulation}
@@ -138,7 +139,7 @@ dialog::backdrop{background:#2b0a1ecc}dialog h2{font-size:26px;margin-bottom:10p
 <li><b>Tachas:</b> a la tercera, el otro equipo tiene un solo intento para robarse los puntos.</li>
 <li><b>Premios:</b> la penúltima ronda vale doble y la última triple.</li>
 <li><b>Final:</b> dos personas del equipo ganador, cinco preguntas con reloj. La meta es 200 puntos.</li></ol>
-<p>En computadora, la tecla A es del rojo y la L del azul. Si alguien hace de conductor, el <b>Modo conductor</b> le enseña las respuestas y las abre con un toque.</p><button data-c>Ya entendí</button></dialog>
+<p>En computadora, la tecla A es del rojo y la L del azul. Si manejan todo en un solo aparato, el <b>Modo conductor</b> enseña las respuestas y las abre con un toque.</p><button data-c>Ya entendí</button></dialog>
 <dialog id="dEd"><h2>Mis preguntas</h2><p>Primero la pregunta y abajo cada respuesta con sus puntos. Deja un renglón vacío entre preguntas. Con | agregas otras formas de decirla.</p>
 <textarea id="txt" aria-label="Mis preguntas"></textarea><p id="edM" role="status"></p>
 <div class="row"><button class="go" id="edOk">Guardar</button><button id="edRs">Volver a las originales</button><button data-c>Cerrar</button></div></dialog>
@@ -309,7 +310,7 @@ const dulces=n=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return
 let ft;const flash=n=>{$('flash').firstChild.innerHTML=X('').repeat(n);$('flash').classList.add('on');clearTimeout(ft);ft=setTimeout(()=>$('flash').classList.remove('on'),1100)};
 
 // ---- estado ----
-let banco=get('per-preg',null)||ORIG,G=null,hist=[],cond=false,av='',tm=0;
+let conCtl=false,banco=get('per-preg',null)||ORIG,G=null,hist=[],cond=false,av='',tm=0;
 const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const foto=()=>{hist.push(JSON.stringify(G));if(hist.length>40)hist.shift()};
 const Q=()=>G.qs[G.i],mult=()=>G.i===G.qs.length-1?3:G.i===G.qs.length-2?2:1;
@@ -341,7 +342,7 @@ const pinta=()=>{if(!G)return;put('per-juego',G);if(G.v==='final')return pintaF(
  T.style.gridTemplateRows=innerWidth>=760?`repeat(${Math.ceil(Q().r.length/2)},auto)`:'';
  [...T.children].forEach((b,i)=>{const a=Q().r[i],o=G.ab.includes(i);b.classList.toggle('ab',o);b.classList.toggle('ver',cond&&!o);b.disabled=!cond||o;b.children[0].textContent=o||cond?a.s[0]+(o?'':` (${a.p})`):i+1;b.children[1].textContent=o?a.p:'';b.setAttribute('aria-label',o||cond?`${a.s[0]}, ${a.p}`:`Respuesta ${i+1} tapada`)});
  $('av').textContent=av;$('tachas').innerHTML=[0,1,2].map(i=>X(i<G.x?'':'no')).join('');
- const f=G.fase==='fin';$('fRes').hidden=f;$('res').disabled=G.turno===null;$('bX').hidden=f;$('bX').disabled=G.turno===null;$('bUndo').disabled=!hist.length;
+ const f=G.fase==='fin';$('fRes').hidden=f||conCtl;$('res').disabled=G.turno===null;$('bX').hidden=f||conCtl;$('bCond').hidden=conCtl;$('bAqui').hidden=!conCtl;$('bX').disabled=G.turno===null;$('bUndo').disabled=!hist.length;
  $('bSig').hidden=!f;$('bSig').textContent=G.ab.length<Q().r.length?'Ver las que faltaron':G.i<G.qs.length-1?'Siguiente ronda':'Ir a la final';publica()};
 const ver2=v=>{if($(v).hidden)ver(v)};
 
@@ -352,15 +353,17 @@ const pts=(j,i)=>{const a=G.f.a[j][i];return a&&a.k>=0?FQ[i].r[a.k].p:0},tot=()=
 const pintaF=()=>{ver2('final');const f=G.f,n=E(G.n[f.eq??0]);let h='';
  if(f.eq===null)h=`<h2>¡Empate a ${G.pt[0]}!</h2><p>¿Qué equipo juega la final?</p><div class="row"><button class="go" data-eq="0">${E(G.n[0])}</button><button class="go" data-eq="1">${E(G.n[1])}</button></div>`;
  else if(f.p==='listo')h=`<h2>${f.j?'Que pase la segunda persona':'A la final: '+n}</h2><p>${f.j?'No se vale repetir respuestas. Tienes 55 segundos.':'Escojan a dos personas. La segunda se sale para no escuchar. Son 5 preguntas en 45 segundos.'}</p><p>Entre las dos tienen que juntar 200 puntos.</p><div class="row"><button class="go" id="fGo">Arrancar el reloj</button></div>`;
- else if(f.p==='va')h=`<b class="num" id="reloj">${f.s}</b><h2>${E(FQ[f.i].q)}</h2><p id="fM" role="status">Pregunta ${f.i+1} de 5</p><form id="fF"><input id="fI" aria-label="Tu respuesta" autocomplete="off" placeholder="Lo primero que se te ocurra"><button class="go">Va</button><button type="button" id="fP">Paso</button></form>`;
+ else if(f.p==='va')h=`<b class="num" id="reloj">${f.s}</b><h2>${E(FQ[f.i].q)}</h2><p id="fM" role="status">Pregunta ${f.i+1} de 5</p><form id="fF" ${conCtl?'hidden':''}><input id="fI" aria-label="Tu respuesta" autocomplete="off" placeholder="Lo primero que se te ocurra"><button class="go">Va</button><button type="button" id="fP">Paso</button></form>`;
  else{const t=tot(),g=t>=200;h=`<h2>${g?`¡Piñata rota por ${n}!`:`¡Victoria para ${n}!`}</h2><b class="num" id="reloj">${t}</b><p>${g?'Llegaron a los 200 puntos. ¡Bolo para todos!':`Les faltaron ${200-t} puntos para la piñata, pero ganaron el juego.`}</p>`+FQ.map((q,i)=>`<div class="fr"><b>${E(q.q)}</b>${[0,1].map(j=>`<span>${E(f.a[j][i]?.t||'Nada')}<b>${pts(j,i)}</b></span>`).join('')}</div>`).join('')+`<div class="row"><button class="go" id="fN">Jugar otra vez</button></div>`}
  $('final').innerHTML=h;
- if(f.p==='va'){$('fI').focus();if(!tm)tm=setInterval(()=>{if(!G||G.v!=='final'||f.p!=='va'){clearInterval(tm);tm=0;return}f.s--;const r=$('reloj');if(r)r.textContent=f.s;if(f.s<=10)S.tic();if(f.s<=0)acaba()},1000)}publica()};
+ if(f.p==='va'){if(!conCtl)$('fI').focus();if(!tm)tm=setInterval(()=>{if(!G||G.v!=='final'||f.p!=='va'){clearInterval(tm);tm=0;return}f.s--;const r=$('reloj');if(r)r.textContent=f.s;if(f.s<=10)S.tic();if(f.s<=0)acaba()},1000)}publica()};
 const acaba=()=>{const f=G.f;clearInterval(tm);tm=0;if(f.j){f.p='fin';S.gana();dulces(tot()>=200?120:40)}else{f.j=1;f.p='listo';f.i=0;S.bz()}pinta()};
 const resp=t=>{const f=G.f,k=t?busca(t,FQ[f.i].r):-1,o=f.j&&f.a[0][f.i];if(o&&t&&((k>=0&&o.k===k)||(k<0&&toks(t).join()===toks(o.t).join()))){S.no();$('fM').textContent='Ésa ya la dijeron. ¡Otra!';$('fI').value='';return $('fI').focus()}
- f.a[f.j][f.i]={t,k};if(f.i>=4)acaba();else{f.i++;pinta()}};
+ pon(t,k)};
+const pon=(t,k)=>{const f=G.f;f.a[f.j][f.i]={t,k};S[k>=0?'ok':'no']();if(f.i>=4)acaba();else{f.i++;pinta()}};
+const otra=()=>{G=null;put('per-juego',null);casa();publica()};
 $('final').onsubmit=e=>{e.preventDefault();const t=$('fI').value.trim();if(t)resp(t)};
-$('final').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.eq){G.f.eq=+b.dataset.eq;pinta()}else if(b.id==='fGo'){G.f.p='va';G.f.s=tope();pinta()}else if(b.id==='fP')resp('');else if(b.id==='fN'){G=null;put('per-juego',null);casa()}};
+$('final').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.eq){G.f.eq=+b.dataset.eq;pinta()}else if(b.id==='fGo'){G.f.p='va';G.f.s=tope();pinta()}else if(b.id==='fP')resp('');else if(b.id==='fN')otra()};
 
 // ---- botones ----
 const casa=()=>{clearInterval(tm);tm=0;ver('inicio');$('bSeguir').hidden=!get('per-juego',null)};
@@ -370,8 +373,9 @@ $('e0').onclick=()=>buzz(0);$('e1').onclick=()=>buzz(1);$('bX').onclick=tacha;$(
 $('tablero').onclick=e=>{const b=e.target.closest('.s');if(b&&cond)abre(+b.dataset.i)};
 $('fRes').onsubmit=e=>{e.preventDefault();const t=$('res').value.trim();if(!t)return;const r=Q().r,k=busca(t,r);$('res').value='';if(k<0)tacha();else if(G.ab.includes(k)){av=`"${r[k].s[0]}" ya está abierta. Digan otra`;pinta()}else abre(k)};
 $('bCond').onclick=()=>{cond=!cond;$('bCond').setAttribute('aria-pressed',cond);$('bCond').textContent=cond?'Tapar respuestas':'Modo conductor';pinta()};
+$('bAqui').onclick=()=>{conCtl=false;put('per-ctl',false);pinta()};
 const pson=()=>$('bSon').textContent='Sonido: '+(son?'sí':'no');pson();$('bSon').onclick=()=>{son=!son;put('per-son',son);pson()};
-$('bSalir').onclick=()=>$('dSal').showModal();$('siSal').onclick=()=>{$('dSal').close();G=null;casa()};
+$('bSalir').onclick=()=>$('dSal').showModal();$('siSal').onclick=()=>{$('dSal').close();G=null;casa();publica()};
 $('bReglas').onclick=()=>$('dReg').showModal();$('bEdit').onclick=()=>{$('txt').value=banco;$('edM').textContent='';$('dEd').showModal()};
 document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 $('edOk').onclick=()=>{const a=parse($('txt').value),m=a.length<3?'Pon por lo menos 3 preguntas.':bad(a);if(!m){a.forEach(x=>x.r.sort((p,q)=>q.p-p.p));banco=a.map(x=>x.q+'\n'+x.r.map(y=>y.s.join('|')+' = '+y.p).join('\n')).join('\n\n');put('per-preg',banco)}$('edM').textContent=m||`Guardadas ${a.length} preguntas. Salen en la próxima partida.`};
@@ -387,20 +391,40 @@ const conecta=async()=>{if(!window.firebase){const b='https://www.gstatic.com/fi
  firebase.initializeApp({apiKey:"AIzaSyC-gy5r8gCPL1mJk6JlXfLmwAW_gtoaYkw",authDomain:"rondapreguntas.firebaseapp.com",databaseURL:"https://rondapreguntas-default-rtdb.firebaseio.com",projectId:"rondapreguntas"});return firebase.database()};
 const manda=m=>db.ref('chat/mensaje').set(m+'#'+Date.now()+Math.random().toString(36).slice(2,6));
 let falla='';
-function publica(){if(!db||rol)return;const j=G&&G.v==='juego';db.ref('chat/navidad').set(JSON.stringify(j?{q:Q().q,r:Q().r.map(a=>[a.s[0],a.p]),ab:G.ab,n:G.n,pt:G.pt,t:G.turno,f:G.fase,av}:{av:G?'La final se juega en la pantalla.':'Empieza la partida en la pantalla.'})).catch(()=>{falla='Firebase no dejó guardar en chat/navidad. Revisa las reglas de tu base.'})}
-const cmd={rojo:()=>buzz(0),azul:()=>buzz(1),error:tacha,sig:sigue,undo};
+function publica(){if(!db||rol)return;const c=conCtl?1:0,f=G&&G.f;let o={v:'inicio',av:'Todo listo para empezar.'};
+ if(G&&G.v==='juego')o={v:'juego',q:Q().q,r:Q().r.map(a=>[a.s[0],a.p,a.s]),ab:G.ab,n:G.n,pt:G.pt,t:G.turno,f:G.fase,x:G.x,av,sg:$('bSig').textContent};
+ else if(f){o={v:'final',p:f.eq===null?'empate':f.p,j:f.j,n:G.n,av:f.p==='fin'?`Final terminada: ${tot()} puntos`:`Final: persona ${f.j+1} de 2`};
+  if(f.p==='va')Object.assign(o,{i:f.i,q:FQ[f.i].q,r:FQ[f.i].r.map(a=>[a.s[0],a.p,a.s]),ab:f.j&&f.a[0][f.i]?.k>=0?[f.a[0][f.i].k]:[]})}
+ db.ref('chat/navidad').set(JSON.stringify({...o,c})).catch(()=>{falla='Firebase no dejó guardar en chat/navidad. Revisa las reglas de tu base.'})}
+const enF=p=>G&&G.v==='final'&&G.f.eq!==null&&G.f.p===p;
+const elige=k=>{if(!enF('va')||!FQ[G.f.i].r[k])return;const o=G.f.j&&G.f.a[0][G.f.i];if(o&&o.k===k)return S.no();pon(FQ[G.f.i].r[k].s[0],k)};
+const cmd={rojo:()=>buzz(0),azul:()=>buzz(1),error:tacha,sig:sigue,undo,hola(){conCtl=true;put('per-ctl',true);G?pinta():publica()},inicia(){if(!G)nueva()},
+ eq0(){if(G?.f&&G.f.eq===null){G.f.eq=0;pinta()}},eq1(){if(G?.f&&G.f.eq===null){G.f.eq=1;pinta()}},reloj(){if(enF('listo')){G.f.p='va';G.f.s=tope();pinta()}},noesta(){if(enF('va'))pon('No estuvo',-1)},otra(){if(enF('fin'))otra()}};
 const oye=()=>{let first=true;db.ref('chat/mensaje').on('value',s=>{const v=String(s.val()??'');if(first){first=false;if(!v.includes('#')&&/^(rojo|azul|error|bien)$/i.test(v))db.ref('chat/mensaje').set('-');return}
- const c=v.split('#')[0].toLowerCase();if(cmd[c])cmd[c]();else if(/^abre\d$/.test(c))abre(+c[4]);if(!v.includes('#')&&v!=='-')db.ref('chat/mensaje').set('-')})};
-const pCtl=s=>{$('ctl').innerHTML=`<p>${E(s.av||'')}</p>`+(s.q?`<h2>${E(s.q)}</h2><div class="lst">${s.r.map((a,i)=>`<button data-m="abre${i}" class="${s.ab.includes(i)?'ya':''}" ${s.ab.includes(i)?'disabled':''}><span>${E(a[0])}</span><span>${+a[1]}</span></button>`).join('')}</div><div class="big">${s.f==='fin'?'<button class="go" data-m="sig">Siguiente</button>':`<button data-m="error" style="background:var(--rojo);color:#fff" ${s.t===null?'disabled':''}>Tacha</button>`}<button data-m="undo">Deshacer</button>${s.f==='duelo'&&s.t===null?`<button data-m="rojo">Primero ${E(s.n[0])}</button><button data-m="azul">Primero ${E(s.n[1])}</button>`:''}</div><p>${E(s.n[0])} ${+s.pt[0]} · ${E(s.n[1])} ${+s.pt[1]}</p>`:'')};
+ const c=v.split('#')[0].toLowerCase();if(cmd[c])cmd[c]();else if(/^abre\d$/.test(c)){if(G&&G.v==='final')elige(+c[4]);else abre(+c[4])}if(!v.includes('#')&&v!=='-')db.ref('chat/mensaje').set('-')})};
+let cs={},cm='';
+const pCtl=s=>{const B=(m,t,k='',d='')=>`<button data-m="${m}" class="${k}" ${d}>${E(t)}</button>`,n=s.n||[],duelo=s.v==='juego'&&s.f==='duelo'&&s.t===null,juega=(s.v==='juego'&&s.f!=='fin')||(s.v==='final'&&s.p==='va');
+ if(cs.q!==s.q||cs.j!==s.j){$('cI').value='';cm=''}cs=s;
+ const que=s.v==='inicio'?'Toca Empezar partida. Los nombres y las rondas se ponen en la pantalla grande.':duelo?'Espera a que aprieten su botón, o toca aquí quién fue primero.':s.v==='juego'&&s.f==='fin'?'Se acabó la ronda.':juega?'¿La dijeron bien? Tócala o escríbela. ¿No está? Toca el botón rojo.':'';
+ $('cA').textContent=s.av||'';$('cQ').textContent=s.q||'';$('cH').textContent=que;$('cE').textContent=s.x?`Tachas: ${s.x} de 3`:'';$('cM').textContent=cm;
+ $('cF').hidden=!juega||duelo;
+ $('cL').innerHTML=(s.r||[]).map((a,i)=>{const y=s.ab.includes(i);return`<button data-m="abre${i}" class="${y?'ya':''}" ${y||duelo?'disabled':''}><span>${E(a[0])}</span><span>${+a[1]}</span></button>`}).join('');
+ $('cB').innerHTML=s.v==='inicio'?B('inicia','Empezar partida','go'):s.v==='juego'?(duelo?B('rojo','Primero '+n[0],'cr')+B('azul','Primero '+n[1],'ca'):s.f==='fin'?B('sig',s.sg,'go'):B('error','Tacha','cr'))+B('undo','Deshacer')
+  :s.p==='empate'?B('eq0','Juega '+n[0],'cr')+B('eq1','Juega '+n[1],'ca'):s.p==='listo'?B('reloj','Arrancar el reloj','go'):s.p==='va'?B('noesta','No está o paso','cr'):s.p==='fin'?B('otra','Jugar otra vez','go'):'';
+ $('cP').textContent=s.pt?`${n[0]}: ${+s.pt[0]} puntos. ${n[1]}: ${+s.pt[1]} puntos.`:''};
 const arranca=async()=>{
  const n=get('per-n',null);if(n){$('n0').value=n[0];$('n1').value=n[1]}
  const remoto=EN&&/^(control|rojo|azul)$/.test(rol);if(!remoto)casa();if(!EN)return;
  const dest=rol==='control'?'ctl':'bz';if(remoto){ver(dest);$(dest).textContent='Conectando…'}
  try{db=await conecta()}catch{if(remoto)$(dest).textContent='No hubo conexión. Revisa el internet y recarga.';return}
- if(!remoto){$('bCel').hidden=false;oye();publica();return}
- if(rol==='control'){db.ref('chat/navidad').on('value',s=>{let v;try{v=JSON.parse(s.val())}catch{}pCtl(v||{av:'Abre el juego en la pantalla grande.'})});$('ctl').onclick=e=>{const b=e.target.closest('[data-m]');if(b)manda(b.dataset.m)}}
+ if(!remoto){conCtl=get('per-ctl',false);if(G)pinta();$('bCel').hidden=false;oye();publica();return}
+ if(rol==='control'){$('ctl').innerHTML='<p id="cA" role="status"></p><h2 id="cQ"></h2><p id="cH"></p><form id="cF" hidden><input id="cI" aria-label="Lo que dijeron" placeholder="Escribe lo que dijeron" autocomplete="off"><button class="go">Revelar</button></form><p id="cM" role="status"></p><div class="lst" id="cL"></div><p id="cE"></p><div class="big" id="cB"></div><p id="cP"></p>';
+  let hola=0;db.ref('chat/navidad').on('value',s=>{let v;try{v=JSON.parse(s.val())}catch{}if(!v?.v)v={av:'Abre el juego en la pantalla grande.'};pCtl(v);if(!hola){hola=1;manda('hola')}});
+  $('ctl').onclick=e=>{const b=e.target.closest('[data-m]');if(b){cm='';manda(b.dataset.m)}};
+  $('cF').onsubmit=e=>{e.preventDefault();const t=$('cI').value.trim();if(!t||!cs.r)return;const k=busca(t,cs.r.map(a=>({s:a[2]})));
+   if(k<0)cm=`"${t}" no la encontré. Si se parece a una, tócala. Si no, toca el botón rojo.`;else if(cs.ab.includes(k))cm=`"${cs.r[k][0]}" ya la dijeron.`;else{cm='';manda('abre'+k)}$('cI').value='';$('cM').textContent=cm}}
  else{$('bz').innerHTML=`<button style="background:var(--${rol})">¡Yo!</button>`;$('bz').firstChild.onclick=()=>{manda(rol);navigator.vibrate?.(60)}}};
-$('bCel').onclick=async()=>{const u=location.href.split('#')[0],L=[['Conductor','control'],['Botón rojo','rojo'],['Botón azul','azul']];
+$('bCel').onclick=async()=>{const u=location.href.split('#')[0],L=[['Operador','control'],['Botón rojo','rojo'],['Botón azul','azul']];
  $('qrs').innerHTML=L.map(l=>`<div><b>${l[0]}</b><div class="q"></div><a href="${E(u)}#${l[1]}" target="_blank" rel="noopener">${E(u.replace(/^https?:\/\//,''))}#${l[1]}</a></div>`).join('');$('celM').textContent=falla;$('dCel').showModal();
  try{if(!window.QRCode)await carga('https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js');document.querySelectorAll('#qrs .q').forEach((d,i)=>new QRCode(d,{text:u+'#'+L[i][1],width:140,height:140}))}catch{document.querySelectorAll('#qrs .q').forEach(d=>d.remove())}};
 addEventListener('hashchange',()=>{if(EN)location.reload()});
