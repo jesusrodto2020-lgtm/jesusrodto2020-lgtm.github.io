@@ -138,7 +138,7 @@ dialog::backdrop{background:#2b0a1ecc}dialog h2{font-size:26px;margin-bottom:10p
 <li><b>Tablero:</b> el equipo que ganó el duelo sigue jugando. Escriban cada respuesta; si está, se abre sola.</li>
 <li><b>Tachas:</b> a la tercera, el otro equipo tiene un solo intento para robarse los puntos.</li>
 <li><b>Premios:</b> la penúltima ronda vale doble y la última triple.</li>
-<li><b>Final:</b> dos personas del equipo ganador, cinco preguntas con reloj. La meta es 200 puntos.</li></ol>
+<li><b>Final:</b> dos personas del equipo ganador contestan la misma pregunta con reloj, sin repetir respuesta. La meta es 40 puntos entre las dos.</li></ol>
 <p>En computadora, la tecla A es del rojo y la L del azul. Si manejan todo en un solo aparato, el <b>Modo conductor</b> enseña las respuestas y las abre con un toque.</p><button data-c>Ya entendí</button></dialog>
 <dialog id="dEd"><h2>Mis preguntas</h2><p>Primero la pregunta y abajo cada respuesta con sus puntos. Deja un renglón vacío entre preguntas. Con | agregas otras formas de decirla.</p>
 <textarea id="txt" aria-label="Mis preguntas"></textarea><p id="edM" role="status"></p>
@@ -192,37 +192,11 @@ Ya estás más gordito|gordo|gorda|gordito|engordaste|flaco = 23
 ¡Cómo has crecido!|creciste|crecido|grande = 17
 Come más|sírvete más|sírvete|come = 12
 ¿Y los hijos?|hijos|bebé = 8`;
-const FINAL=`Un color muy navideño
-Rojo = 44
-Verde = 33
-Dorado|oro = 12
-Blanco = 8
-
-Algo que cuelga del árbol
-Esferas|esfera = 46
-Luces|foquitos|series = 24
-Estrella = 12
-Moños|moño|listones = 9
-Dulces|bastones|bastón = 6
-
-Una bebida para el frío
+const FINAL=`Una bebida para el frío
 Ponche = 41
 Chocolate = 27
 Café = 17
-Atole|champurrado = 11
-
-Alguien que siempre llega tarde a la cena
-Tío|tía = 38
-Primo|prima = 25
-Hermano|hermana = 16
-Cuñado|cuñada = 12
-Compadre|amigo = 5
-
-Un lugar para esconder regalos
-Clóset|ropero|armario = 45
-Debajo de la cama|cama = 28
-Cajuela|coche|carro = 13
-Casa de la abuela|abuela|vecina = 8`;
+Atole|champurrado = 11`;
 {
 const $=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
@@ -306,19 +280,19 @@ const ver2=v=>{if($(v).hidden)ver(v)};
 
 // ---- final ----
 const iniFinal=()=>{G.v='final';G.f={eq:G.pt[0]===G.pt[1]?null:+(G.pt[1]>G.pt[0]),j:0,p:'listo',i:0,a:[[],[]],s:0};pinta()};
-const FQ=parse(FINAL),tope=()=>G.f.j?55:45;
+const FQ=parse(FINAL),META=FQ.length*40,tope=()=>FQ.length>1?FQ.length*(G.f.j?11:9):G.f.j?20:15;
 const pts=(j,i)=>{const a=G.f.a[j][i];return a&&a.k>=0?FQ[i].r[a.k].p:0},tot=()=>[0,1].reduce((s,j)=>s+FQ.reduce((z,_,i)=>z+pts(j,i),0),0);
 const pintaF=()=>{ver2('final');const f=G.f,n=E(G.n[f.eq??0]);let h='';
  if(f.eq===null)h=`<h2>¡Empate a ${G.pt[0]}!</h2><p>¿Qué equipo juega la final?</p><div class="row"><button class="go" data-eq="0">${E(G.n[0])}</button><button class="go" data-eq="1">${E(G.n[1])}</button></div>`;
- else if(f.p==='listo')h=`<h2>${f.j?'Que pase la segunda persona':'A la final: '+n}</h2><p>${f.j?'No se vale repetir respuestas. Tienes 55 segundos.':'Escojan a dos personas. La segunda se sale para no escuchar. Son 5 preguntas en 45 segundos.'}</p><p>Entre las dos tienen que juntar 200 puntos.</p><div class="row"><button class="go" id="fGo">Arrancar el reloj</button></div>`;
- else if(f.p==='va')h=`<b class="num" id="reloj">${f.s}</b><h2>${E(FQ[f.i].q)}</h2><p id="fM" role="status">Pregunta ${f.i+1} de 5</p><form id="fF" ${conCtl?'hidden':''}><input id="fI" aria-label="Tu respuesta" autocomplete="off" placeholder="Lo primero que se te ocurra"><button class="go">Va</button><button type="button" id="fP">Paso</button></form>`;
- else{const t=tot(),g=t>=200;h=`<h2>${g?`¡Piñata rota por ${n}!`:`¡Victoria para ${n}!`}</h2><b class="num" id="reloj">${t}</b><p>${g?'Llegaron a los 200 puntos. ¡Bolo para todos!':`Les faltaron ${200-t} puntos para la piñata, pero ganaron el juego.`}</p>`+FQ.map((q,i)=>`<div class="fr"><b>${E(q.q)}</b>${[0,1].map(j=>`<span>${E(f.a[j][i]?.t||'Nada')}<b>${pts(j,i)}</b></span>`).join('')}</div>`).join('')+`<div class="row"><button class="go" id="fN">Jugar otra vez</button></div>`}
+ else if(f.p==='listo')h=`<h2>${f.j?'Que pase la segunda persona':'A la final: '+n}</h2><p>${f.j?'No se vale repetir la respuesta. Tienes '+tope()+' segundos.':'Escojan a dos personas. La segunda se sale para no escuchar. '+(FQ.length>1?`Son ${FQ.length} preguntas`:'Es una sola pregunta')+` en ${tope()} segundos.`}</p><p>Entre las dos tienen que juntar ${META} puntos.</p><div class="row"><button class="go" id="fGo">Arrancar el reloj</button></div>`;
+ else if(f.p==='va')h=`<b class="num" id="reloj">${f.s}</b><h2>${E(FQ[f.i].q)}</h2><p id="fM" role="status">${FQ.length>1?`Pregunta ${f.i+1} de ${FQ.length}`:'Una sola respuesta'}</p><form id="fF" ${conCtl?'hidden':''}><input id="fI" aria-label="Tu respuesta" autocomplete="off" placeholder="Lo primero que se te ocurra"><button class="go">Va</button><button type="button" id="fP">Paso</button></form>`;
+ else{const t=tot(),g=t>=META;h=`<h2>${g?`¡Piñata rota por ${n}!`:`¡Victoria para ${n}!`}</h2><b class="num" id="reloj">${t}</b><p>${g?'Llegaron a la meta de '+META+' puntos. ¡Bolo para todos!':`Les faltaron ${META-t} puntos para la piñata, pero ganaron el juego.`}</p>`+FQ.map((q,i)=>`<div class="fr"><b>${E(q.q)}</b>${[0,1].map(j=>`<span>${E(f.a[j][i]?.t||'Nada')}<b>${pts(j,i)}</b></span>`).join('')}</div>`).join('')+`<div class="row"><button class="go" id="fN">Jugar otra vez</button></div>`}
  $('final').innerHTML=h;
  if(f.p==='va'){if(!conCtl)$('fI').focus();if(!tm)tm=setInterval(()=>{if(!G||G.v!=='final'||f.p!=='va'){clearInterval(tm);tm=0;return}f.s--;const r=$('reloj');if(r)r.textContent=f.s;if(f.s<=10)S.tic();if(f.s<=0)acaba()},1000)}publica()};
-const acaba=()=>{const f=G.f;clearInterval(tm);tm=0;if(f.j){f.p='fin';S.gana();dulces(tot()>=200?120:40)}else{f.j=1;f.p='listo';f.i=0;S.bz()}pinta()};
+const acaba=()=>{const f=G.f;clearInterval(tm);tm=0;if(f.j){f.p='fin';S.gana();dulces(tot()>=META?120:40)}else{f.j=1;f.p='listo';f.i=0;S.bz()}pinta()};
 const resp=t=>{const f=G.f,k=t?busca(t,FQ[f.i].r):-1,o=f.j&&f.a[0][f.i];if(o&&t&&((k>=0&&o.k===k)||(k<0&&toks(t).join()===toks(o.t).join()))){S.no();$('fM').textContent='Ésa ya la dijeron. ¡Otra!';$('fI').value='';return $('fI').focus()}
  pon(t,k)};
-const pon=(t,k)=>{const f=G.f;f.a[f.j][f.i]={t,k};S[k>=0?'ok':'no']();if(f.i>=4)acaba();else{f.i++;pinta()}};
+const pon=(t,k)=>{const f=G.f;f.a[f.j][f.i]={t,k};S[k>=0?'ok':'no']();if(f.i>=FQ.length-1)acaba();else{f.i++;pinta()}};
 const otra=()=>{G=null;put('per-juego',null);casa();publica()};
 $('final').onsubmit=e=>{e.preventDefault();const t=$('fI').value.trim();if(t)resp(t)};
 $('final').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.eq){G.f.eq=+b.dataset.eq;pinta()}else if(b.id==='fGo'){G.f.p='va';G.f.s=tope();pinta()}else if(b.id==='fP')resp('');else if(b.id==='fN')otra()};
