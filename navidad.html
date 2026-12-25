@@ -49,7 +49,7 @@ label{display:block;font-weight:700}
         <label>Equipo rojo<input id="n0" maxlength="18" value="Los Ponches" autocomplete="off"></label>
         <label>Equipo azul<input id="n1" maxlength="18" value="Las Piñatas" autocomplete="off"></label>
       </div>
-      <label>¿Cuántas rondas?<select id="nr"><option value="3">3, rapidito</option><option value="4" selected>4, como en el programa</option><option value="8">8, toda la noche</option></select></label>
+      <label>¿Cuántas rondas?<select id="nr"><option value="3">3, rapidito</option><option value="4">4, como en el programa</option><option value="6" selected>6, todas las preguntas</option></select></label>
       <button class="go" type="submit">Empezar la posada</button>
       <div class="row"><button type="button" class="soft" id="bSeguir" hidden>Seguir la partida guardada</button><button type="button" class="soft" id="bReglas">Cómo se juega</button><button type="button" class="soft" id="bEdit">Poner mis preguntas</button><button type="button" class="soft" id="bCel" hidden>Conectar celulares</button></div>
     </form>
@@ -149,52 +149,12 @@ dialog::backdrop{background:#2b0a1ecc}dialog h2{font-size:26px;margin-bottom:10p
 
 <script>
 // ===== PREGUNTAS: "Respuesta|otra forma|otra forma = puntos" =====
-const ORIG=`Nombra algo que no puede faltar en la cena de Nochebuena
-Pavo|guajolote = 29
-Romeritos|mole = 19
-Bacalao|pescado = 17
-Ponche = 13
-Tamales = 9
-Ensalada de manzana|ensalada|manzana = 8
-
-¿Qué hace tu tío en la cena de Navidad?
-Tomar de más|emborracharse|borracho|tomar|chupar|beber = 32
-Contar chistes|chistes|bromas = 21
-Dormirse|roncar|dormir|jetearse = 16
-Bailar|baile = 12
-Pelear por política|política|pelear|discutir = 10
-Llegar tarde|tarde = 6
-
-Algo que encuentras dentro de una piñata
-Dulces|caramelos|paletas = 34
-Cacahuates|cacahuate|maní = 22
-Mandarinas|mandarina|naranja = 17
-Caña|cañas = 11
-Tejocotes|tejocote = 8
-Confeti|papelitos = 5
-
-Un regalo que nadie quiere recibir
-Calcetines|calceta = 31
-Ropa interior|calzones|chones|boxers|trusa = 20
-Taza|tazas = 16
-Suéter feo|suéter|sueter = 13
-Calendario|agenda = 10
-Portarretratos|marco = 5
-
-Pretexto para no dar el regalo del intercambio
+const ORIG=`Pretexto para no dar el regalo del intercambio
 Se me olvidó|olvidé|olvidar|olvido = 33
 No me ha llegado|no llegó|paquetería|envío|llega = 25
 No tengo dinero|dinero|lana|quincena|aguinaldo = 18
 Lo dejé en la casa|casa = 12
 No supe qué comprarte|no supe|no sabía = 7
-
-Algo que lleva el ponche navideño
-Tejocote|tejocotes = 30
-Caña|cañas = 20
-Canela = 16
-Guayaba = 14
-Piquete|ron|tequila|alcohol|brandy = 11
-Ciruela pasa|ciruela = 5
 
 Figura del nacimiento que siempre se pierde
 Niño Dios|niño|Jesús|bebé = 28
@@ -225,13 +185,6 @@ Trabajo|chamba|empleo = 15
 Amor|novio|novia|pareja = 13
 Un coche|carro|coche|auto = 9
 Vacaciones|viaje|descanso = 7
-
-Lo primero que haces el 25 de diciembre
-Comer recalentado|recalentado|comer|desayunar = 34
-Dormir más|dormir|seguir dormido = 23
-Abrir regalos|regalos = 19
-Curar la cruda|cruda|chilaquiles|birria = 13
-Limpiar la casa|limpiar|recoger|lavar trastes = 8
 
 Algo que dice la tía en la cena
 ¿Y el novio?|novio|novia|para cuándo|boda|casas = 36
